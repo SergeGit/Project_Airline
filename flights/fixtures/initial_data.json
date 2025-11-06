@@ -1,0 +1,464 @@
+[
+  {
+    "model": "flights.airport",
+    "pk": 1,
+    "fields": {
+      "code": "JFK",
+      "city": "New York",
+      "name": "John F. Kennedy International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 2,
+    "fields": {
+      "code": "LAX",
+      "city": "Los Angeles",
+      "name": "Los Angeles International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 3,
+    "fields": {
+      "code": "ORD",
+      "city": "Chicago",
+      "name": "O'Hare International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 4,
+    "fields": {
+      "code": "ATL",
+      "city": "Atlanta",
+      "name": "Hartsfield-Jackson Atlanta International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 5,
+    "fields": {
+      "code": "DFW",
+      "city": "Dallas",
+      "name": "Dallas/Fort Worth International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 6,
+    "fields": {
+      "code": "DEN",
+      "city": "Denver",
+      "name": "Denver International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 7,
+    "fields": {
+      "code": "SFO",
+      "city": "San Francisco",
+      "name": "San Francisco International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 8,
+    "fields": {
+      "code": "MIA",
+      "city": "Miami",
+      "name": "Miami International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 9,
+    "fields": {
+      "code": "SEA",
+      "city": "Seattle",
+      "name": "Seattle-Tacoma International Airport"
+    }
+  },
+  {
+    "model": "flights.airport",
+    "pk": 10,
+    "fields": {
+      "code": "BOS",
+      "city": "Boston",
+      "name": "Boston Logan International Airport"
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 1,
+    "fields": {
+      "origin": 1,
+      "destination": 2,
+      "duration": 360,
+      "departure_time": "2025-11-10T08:00:00Z",
+      "arrival_time": "2025-11-10T14:00:00Z",
+      "seat_capacity": 180
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 2,
+    "fields": {
+      "origin": 2,
+      "destination": 1,
+      "duration": 330,
+      "departure_time": "2025-11-10T16:00:00Z",
+      "arrival_time": "2025-11-10T21:30:00Z",
+      "seat_capacity": 180
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 3,
+    "fields": {
+      "origin": 3,
+      "destination": 4,
+      "duration": 120,
+      "departure_time": "2025-11-11T09:00:00Z",
+      "arrival_time": "2025-11-11T11:00:00Z",
+      "seat_capacity": 150
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 4,
+    "fields": {
+      "origin": 4,
+      "destination": 8,
+      "duration": 135,
+      "departure_time": "2025-11-11T13:00:00Z",
+      "arrival_time": "2025-11-11T15:15:00Z",
+      "seat_capacity": 200
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 5,
+    "fields": {
+      "origin": 5,
+      "destination": 6,
+      "duration": 90,
+      "departure_time": "2025-11-12T07:30:00Z",
+      "arrival_time": "2025-11-12T09:00:00Z",
+      "seat_capacity": 120
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 6,
+    "fields": {
+      "origin": 7,
+      "destination": 9,
+      "duration": 150,
+      "departure_time": "2025-11-12T10:00:00Z",
+      "arrival_time": "2025-11-12T12:30:00Z",
+      "seat_capacity": 160
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 7,
+    "fields": {
+      "origin": 1,
+      "destination": 10,
+      "duration": 75,
+      "departure_time": "2025-11-13T14:00:00Z",
+      "arrival_time": "2025-11-13T15:15:00Z",
+      "seat_capacity": 100
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 8,
+    "fields": {
+      "origin": 10,
+      "destination": 8,
+      "duration": 210,
+      "departure_time": "2025-11-13T18:00:00Z",
+      "arrival_time": "2025-11-13T21:30:00Z",
+      "seat_capacity": 140
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 9,
+    "fields": {
+      "origin": 6,
+      "destination": 7,
+      "duration": 135,
+      "departure_time": "2025-11-14T11:00:00Z",
+      "arrival_time": "2025-11-14T13:15:00Z",
+      "seat_capacity": 170
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 10,
+    "fields": {
+      "origin": 9,
+      "destination": 2,
+      "duration": 165,
+      "departure_time": "2025-11-14T15:00:00Z",
+      "arrival_time": "2025-11-14T17:45:00Z",
+      "seat_capacity": 190
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 11,
+    "fields": {
+      "origin": 3,
+      "destination": 5,
+      "duration": 120,
+      "departure_time": "2025-11-15T08:00:00Z",
+      "arrival_time": "2025-11-15T10:00:00Z",
+      "seat_capacity": 150
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 12,
+    "fields": {
+      "origin": 8,
+      "destination": 1,
+      "duration": 195,
+      "departure_time": "2025-11-15T12:00:00Z",
+      "arrival_time": "2025-11-15T15:15:00Z",
+      "seat_capacity": 180
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 13,
+    "fields": {
+      "origin": 2,
+      "destination": 9,
+      "duration": 165,
+      "departure_time": "2025-11-16T09:30:00Z",
+      "arrival_time": "2025-11-16T12:15:00Z",
+      "seat_capacity": 175
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 14,
+    "fields": {
+      "origin": 4,
+      "destination": 3,
+      "duration": 105,
+      "departure_time": "2025-11-16T17:00:00Z",
+      "arrival_time": "2025-11-16T18:45:00Z",
+      "seat_capacity": 130
+    }
+  },
+  {
+    "model": "flights.flight",
+    "pk": 15,
+    "fields": {
+      "origin": 7,
+      "destination": 6,
+      "duration": 135,
+      "departure_time": "2025-11-17T06:00:00Z",
+      "arrival_time": "2025-11-17T08:15:00Z",
+      "seat_capacity": 160
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 1,
+    "fields": {
+      "first_name": "Alice",
+      "last_name": "Johnson",
+      "email": "alice.johnson@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 2,
+    "fields": {
+      "first_name": "Bob",
+      "last_name": "Smith",
+      "email": "bob.smith@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 3,
+    "fields": {
+      "first_name": "Carol",
+      "last_name": "Williams",
+      "email": "carol.williams@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 4,
+    "fields": {
+      "first_name": "David",
+      "last_name": "Brown",
+      "email": "david.brown@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 5,
+    "fields": {
+      "first_name": "Emma",
+      "last_name": "Davis",
+      "email": "emma.davis@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 6,
+    "fields": {
+      "first_name": "Frank",
+      "last_name": "Miller",
+      "email": "frank.miller@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 7,
+    "fields": {
+      "first_name": "Grace",
+      "last_name": "Wilson",
+      "email": "grace.wilson@example.com"
+    }
+  },
+  {
+    "model": "flights.passenger",
+    "pk": 8,
+    "fields": {
+      "first_name": "Henry",
+      "last_name": "Moore",
+      "email": "henry.moore@example.com"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 1,
+    "fields": {
+      "flight": 1,
+      "passenger": 1,
+      "seat_number": "1A",
+      "booked_at": "2025-11-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 2,
+    "fields": {
+      "flight": 1,
+      "passenger": 2,
+      "seat_number": "1B",
+      "booked_at": "2025-11-01T10:15:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 3,
+    "fields": {
+      "flight": 1,
+      "passenger": 3,
+      "seat_number": "2A",
+      "booked_at": "2025-11-01T11:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 4,
+    "fields": {
+      "flight": 3,
+      "passenger": 1,
+      "seat_number": "5C",
+      "booked_at": "2025-11-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 5,
+    "fields": {
+      "flight": 3,
+      "passenger": 4,
+      "seat_number": "5D",
+      "booked_at": "2025-11-02T09:30:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 6,
+    "fields": {
+      "flight": 5,
+      "passenger": 5,
+      "seat_number": "12A",
+      "booked_at": "2025-11-03T14:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 7,
+    "fields": {
+      "flight": 5,
+      "passenger": 6,
+      "seat_number": "12B",
+      "booked_at": "2025-11-03T14:15:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 8,
+    "fields": {
+      "flight": 7,
+      "passenger": 7,
+      "seat_number": "3A",
+      "booked_at": "2025-11-04T08:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 9,
+    "fields": {
+      "flight": 7,
+      "passenger": 8,
+      "seat_number": "3B",
+      "booked_at": "2025-11-04T08:30:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 10,
+    "fields": {
+      "flight": 7,
+      "passenger": 2,
+      "seat_number": "3C",
+      "booked_at": "2025-11-04T09:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 11,
+    "fields": {
+      "flight": 10,
+      "passenger": 3,
+      "seat_number": "8A",
+      "booked_at": "2025-11-04T12:00:00Z"
+    }
+  },
+  {
+    "model": "flights.booking",
+    "pk": 12,
+    "fields": {
+      "flight": 10,
+      "passenger": 4,
+      "seat_number": "8B",
+      "booked_at": "2025-11-04T12:30:00Z"
+    }
+  }
+]

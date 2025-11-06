@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PromptTemplates">
+    <option name="builtInPromptOverrides">
+      <list>
+        <BuiltInPromptOverride>
+          <option name="groupId" value="rules" />
+          <option name="promptId" value="project" />
+          <option name="text" value="Provide a Chain-Of-Thought analysis before answering.&#10;&#10;Review the project files thoroughly. If there is anything you need referenced that's missing, ask for it.&#10;&#10;Use all files in the Project for context.&#10;&#10;If you're unsure about any aspect of the task, ask for clarification. Don't guess. Don't make assumptions.&#10;&#10;Don't do anything unless explicitly instructed to do so. Nothing &quot;extra&quot;.&#10;&#10;Always preserve everything from the original files, except for what is being updated.&#10;&#10;Write code in full with no placeholders. If you get cut off, I'll say &quot;continue&quot;" />
+        </BuiltInPromptOverride>
+      </list>
+    </option>
+  </component>
+</project>

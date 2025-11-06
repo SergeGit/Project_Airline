@@ -1,0 +1,61 @@
+{% extends "flights/layout.html" %}
+
+{% block title %}
+    My Flights
+{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        <h1 class="mb-4">My Booked Flights</h1>
+
+        <!-- Upcoming Flights -->
+        <div class="card mb-5">
+            <div class="card-header bg-primary text-white">
+                <h2><i class="bi bi-clock"></i> Upcoming Flights</h2>
+            </div>
+            <div class="card-body">
+                {% if upcoming_flights %}
+                    <div class="list-group">
+                        {% for booking in upcoming_flights %}
+                            <a href="{% url 'flight_detail' booking.flight.id %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1">{{ booking.flight.origin.code }} → {{ booking.flight.destination.code }}</h5>
+                                    <small>{{ booking.flight.departure_time|date:"D, M d" }}</small>
+                                </div>
+                                <p class="mb-1">Departs at {{ booking.flight.departure_time|time:"g:i A" }}</p>
+                                <small>Seat: {{ booking.seat_number }}</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>You have no upcoming flights.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Past Flights -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h2><i class="bi bi-clock-history"></i> Past Flights</h2>
+            </div>
+            <div class="card-body">
+                {% if past_flights %}
+                    <div class="list-group">
+                        {% for booking in past_flights %}
+                            <a href="{% url 'flight_detail' booking.flight.id %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1">{{ booking.flight.origin.code }} → {{ booking.flight.destination.code }}</h5>
+                                    <small>{{ booking.flight.departure_time|date:"D, M d, Y" }}</small>
+                                </div>
+                                <p class="mb-1">Departed at {{ booking.flight.departure_time|time:"g:i A" }}</p>
+                                <small>Seat: {{ booking.seat_number }}</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>You have no past flights.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

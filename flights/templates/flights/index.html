@@ -1,0 +1,156 @@
+{% extends "flights/layout.html" %}
+{% load static %}
+
+{% block title %}All Flights - Flight Manager{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-airplane-engines"></i> Available Flights</h1>
+        <p>Browse all scheduled flights and book your next journey</p>
+    </div>
+</div>
+
+<!-- Flights List -->
+{% if flights %}
+<div class="row">
+    {% for flight in flights %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card flight-card">
+            <div class="card-body">
+                <!-- Flight Route -->
+                <div class="flight-route">
+                    <span>{{ flight.origin.code }}</span>
+                    <span class="arrow"><i class="bi bi-arrow-right"></i></span>
+                    <span>{{ flight.destination.code }}</span>
+                </div>
+
+                <!-- City Names -->
+                <p class="text-muted mb-3">
+                    {{ flight.origin.city }} to {{ flight.destination.city }}
+                </p>
+
+                <!-- Flight Details Grid -->
+                <div class="flight-details">
+                    <!-- Departure Time -->
+                    <div class="flight-detail-item">
+                        <i class="bi bi-calendar-event"></i>
+                        <div>
+                            <small class="d-block text-muted">Departure</small>
+                            <strong>{{ flight.departure_time|date:"M d, Y" }}</strong>
+                            <br>
+                            <small>{{ flight.departure_time|time:"g:i A" }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Arrival Time -->
+                    <div class="flight-detail-item">
+                        <i class="bi bi-calendar-check"></i>
+                        <div>
+                            <small class="d-block text-muted">Arrival</small>
+                            <strong>{{ flight.arrival_time|date:"M d, Y" }}</strong>
+                            <br>
+                            <small>{{ flight.arrival_time|time:"g:i A" }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="flight-detail-item">
+                        <i class="bi bi-clock"></i>
+                        <div>
+                            <small class="d-block text-muted">Duration</small>
+                            <strong>{{ flight.duration_display }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Available Seats -->
+                    <div class="flight-detail-item">
+                        <i class="bi bi-people"></i>
+                        <div>
+                            <small class="d-block text-muted">Available Seats</small>
+                            {% with available=flight.available_seats %}
+                                {% if available == 0 %}
+                                <span class="seat-availability full">
+                                    <i class="bi bi-x-circle"></i> Full
+                                </span>
+                                {% elif available <= 10 %}
+                                <span class="seat-availability limited">
+                                    <i class="bi bi-exclamation-circle"></i> {{ available }} left
+                                </span>
+                                {% else %}
+                                <span class="seat-availability available">
+                                    <i class="bi bi-check-circle"></i> {{ available }} seats
+                                </span>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{% url 'flight_detail' flight.id %}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="empty-state">
+    <i class="bi bi-airplane"></i>
+    <h3>No Flights Available</h3>
+    <p>There are currently no scheduled flights in the system.</p>
+    {% if user.is_staff %}
+    <a href="{% url 'admin:flights_flight_add' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add a Flight
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Flight Statistics (Optional Enhancement) -->
+{% if flights %}
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h3 class="text-primary">{{ flights|length }}</h3>
+                        <p class="text-muted mb-0">Total Flights</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="text-success">
+                            {% with count=0 %}
+                                {% for flight in flights %}
+                                    {% if flight.available_seats > 0 %}
+                                        {{ count|add:1 }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </h3>
+                        <p class="text-muted mb-0">Flights with Seats</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="text-info">
+                            {% with total=0 %}
+                                {% for flight in flights %}
+                                    {% with total=total|add:flight.seat_capacity %}{% endwith %}
+                                {% endfor %}
+                                {{ total }}
+                            {% endwith %}
+                        </h3>
+                        <p class="text-muted mb-0">Total Capacity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
