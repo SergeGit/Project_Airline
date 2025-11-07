@@ -3,6 +3,9 @@
 
 {% block title %}Flight {{ flight.origin.code }} to {{ flight.destination.code }} - Flight Manager{% endblock %}
 
+{% block extra_css %}
+{% endblock %}
+
 {% block content %}
 <!-- Breadcrumb Navigation -->
 <nav aria-label="breadcrumb">
@@ -165,14 +168,9 @@
                             <i class="bi bi-info-circle-fill"></i>
                             <strong>You are already booked on this flight.</strong>
                         </div>
-                        <form method="post" action="{% url 'unbook_flight' flight.id %}">
-                            {% csrf_token %}
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-danger">
-                                    <i class="bi bi-x-circle"></i> Cancel Booking
-                                </button>
-                            </div>
-                        </form>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelBookingModal">
+                            <i class="bi bi-x-circle"></i> Cancel Booking
+                        </button>
                     {% elif flight.is_full %}
                         <div class="alert alert-warning mb-0">
                             <i class="bi bi-x-circle-fill"></i>
@@ -182,16 +180,25 @@
                     {% else %}
                         <form method="post" action="{% url 'book_flight' flight.id %}">
                             {% csrf_token %}
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-success btn-lg">
-                                    <i class="bi bi-check-circle"></i> Book Flight
-                                </button>
+                            <div class="seat-map-container">
+                                {% for row_data in seat_map %}
+                                    <div class="seat-row">
+                                        {% for seat in row_data %}
+                                            <div class="seat {% if seat.booked %}booked{% else %}available{% endif %}" data-seat-number="{{ seat.number }}">
+                                                {{ seat.number }}
+                                            </div>
+                                            {% if forloop.counter == 3 %}
+                                                <div class="aisle-space"></div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
                             </div>
-                            <div class="mt-3 text-center">
-                                <small class="text-muted">
-                                    <i class="bi bi-info-circle"></i> 
-                                    Your seat will be assigned automatically.
-                                </small>
+                            <input type="hidden" name="seat_number" id="selected-seat">
+                            <div class="d-grid gap-2 mt-3">
+                                <button type="submit" class="btn btn-success btn-lg" id="book-button" disabled>
+                                    Book Selected Seat
+                                </button>
                             </div>
                         </form>
                     {% endif %}
@@ -211,30 +218,48 @@
                     </div>
                 {% endif %}
             </div>
-            
-            <!-- Flight Summary -->
-            <div class="card-footer bg-light">
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Flight ID:</span>
-                    <strong>{{ flight.id }}</strong>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Available Seats:</span>
-                    <strong>{{ flight.available_seats }}</strong>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="text-muted">Total Passengers:</span>
-                    <strong>{{ passengers|length }}</strong>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Back to All Flights -->
-        <div class="d-grid gap-2 mt-3">
-            <a href="{% url 'index' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to All Flights
-            </a>
         </div>
     </div>
 </div>
+
+<!-- Cancellation Modal -->
+<div class="modal fade" id="cancelBookingModal" tabindex="-1" aria-labelledby="cancelBookingModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cancelBookingModalLabel">Confirm Cancellation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to cancel your booking for this flight?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <form method="post" action="{% url 'unbook_flight' flight.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const seats = document.querySelectorAll('.seat.available');
+        const selectedSeatInput = document.getElementById('selected-seat');
+        const bookButton = document.getElementById('book-button');
+
+        seats.forEach(seat => {
+            seat.addEventListener('click', () => {
+                seats.forEach(s => s.classList.remove('selected'));
+                seat.classList.add('selected');
+                selectedSeatInput.value = seat.dataset.seatNumber;
+                bookButton.disabled = false;
+            });
+        });
+    });
+</script>
+{% endblock %}
 {% endblock %}

@@ -1,0 +1,89 @@
+{% extends "flights/layout.html" %}
+
+{% block title %}
+    Booking Dashboard
+{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        <h1 class="mb-4">Booking History Dashboard</h1>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Bookings</h5>
+                        <p class="card-text display-4">{{ total_bookings }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Capacity</h5>
+                        <p class="card-text display-4">{{ total_capacity }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Utilization</h5>
+                        <p class="card-text display-4">{{ utilization|floatformat:2 }}%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Most Popular Routes
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for route in popular_routes %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ route.origin.code }} → {{ route.destination.code }}
+                                <span class="badge bg-primary rounded-pill">{{ route.booking_count }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Booking Trends
+                    </div>
+                    <div class="card-body">
+                        <canvas id="bookingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('bookingChart');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Bookings per Day',
+                    data: {{ chart_data|safe }},
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}

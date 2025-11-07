@@ -23,6 +23,7 @@ class Airport(models.Model):
     )
     city = models.CharField(
         max_length=64,
+        db_index=True,  # Added for performance
         help_text='City where the airport is located'
     )
     name = models.CharField(
@@ -60,6 +61,7 @@ class Flight(models.Model):
         help_text='Flight duration in minutes'
     )
     departure_time = models.DateTimeField(
+        db_index=True,  # Added for performance
         help_text='Scheduled departure date and time'
     )
     arrival_time = models.DateTimeField(
@@ -156,15 +158,21 @@ class Flight(models.Model):
         else:
             return f"{mins}m"
 
+
 class Passenger(models.Model):
     """
     Represents a passenger who can book flights.
     Now linked to a user account.
     """
+    SEAT_PREFERENCE_CHOICES = [
+        ('A', 'Aisle'),
+        ('W', 'Window'),
+        ('M', 'Middle'),
+    ]
     user = models.OneToOneField(
-        User, 
-        on_delete=models.CASCADE, 
-        null=True, 
+        User,
+        on_delete=models.CASCADE,
+        null=True,
         blank=True,
         related_name='passenger_profile'
     )
@@ -179,6 +187,13 @@ class Passenger(models.Model):
     email = models.EmailField(
         unique=True,
         help_text='Passenger email address'
+    )
+    seat_preference = models.CharField(
+        max_length=1,
+        choices=SEAT_PREFERENCE_CHOICES,
+        blank=True,
+        null=True,
+        help_text='Preferred seat type (Aisle, Window, or Middle)'
     )
 
     class Meta:
@@ -217,10 +232,12 @@ class Booking(models.Model):
         max_length=4,
         blank=True,
         null=True,
+        db_index=True,  # Added for performance
         help_text='Assigned seat number (e.g., 12A, 5C)'
     )
     booked_at = models.DateTimeField(
         auto_now_add=True,
+        db_index=True,  # Added for performance
         help_text='Timestamp when the booking was created'
     )
 
@@ -262,23 +279,10 @@ class Booking(models.Model):
 
     def save(self, *args, **kwargs):
         """
-        Override save to ensure clean() is called and to auto-assign seat number.
+        Override save to ensure clean() is called.
         """
-        # Auto-assign seat number if not provided
-        if not self.seat_number:
-            self.seat_number = self._generate_seat_number()
-
         self.full_clean()
         super().save(*args, **kwargs)
-
-    def _generate_seat_number(self):
-        """
-        Generate the next available seat number for this flight.
-        """
-        existing_bookings = self.flight.bookings.count()
-        row = (existing_bookings // 6) + 1  # 6 seats per row (A-F)
-        seat_letter = chr(65 + (existing_bookings % 6))  # A=65 in ASCII
-        return f"{row}{seat_letter}"
 
     def __str__(self):
         seat_info = f" (Seat {self.seat_number})" if self.seat_number else ""

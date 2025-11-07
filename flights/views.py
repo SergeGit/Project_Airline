@@ -1,64 +1,70 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import Http404, HttpResponseForbidden
 from .models import Flight, Booking, Passenger
-from .forms import CustomUserCreationForm
+from .forms import CustomUserCreationForm, FlightSearchForm, PassengerProfileForm
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.utils import timezone
+from django.db.models import Count, Sum, F
+from django.db.models.functions import TruncDay
+import json
 
 
 def index(request):
     """
-    Display a list of all flights ordered by departure time.
+    Display a list of all flights, with optional filtering.
     """
-    # Query all flights, ordered by departure time (soonest first)
-    flights = Flight.objects.all().order_by('departure_time')
+    flights = Flight.objects.select_related('origin', 'destination').order_by('departure_time')
+    form = FlightSearchForm(request.GET)
 
-    # Use select_related to optimize database queries
-    # This prevents N+1 queries when accessing origin/destination in templates
-    flights = flights.select_related('origin', 'destination')
+    if form.is_valid():
+        origin = form.cleaned_data.get('origin')
+        destination = form.cleaned_data.get('destination')
+        departure_date = form.cleaned_data.get('departure_date')
 
-    # Pass flights to the template
+        if origin:
+            flights = flights.filter(origin=origin)
+        if destination:
+            flights = flights.filter(destination=destination)
+        if departure_date:
+            flights = flights.filter(departure_time__date=departure_date)
+
     context = {
         'flights': flights,
+        'form': form
     }
-
     return render(request, 'flights/index.html', context)
 
 
 def flight_detail(request, flight_id):
     """
     Display detailed information about a specific flight,
-    including the list of passengers booked on that flight.
-
-    Args:
-        flight_id: The ID of the flight to display
-
-    Returns:
-        Rendered flight detail page with flight info and passenger list
-
-    Raises:
-        Http404: If the flight with the given ID does not exist
+    including a seat selection map.
     """
-    # Get the flight or return 404 if it doesn't exist
-    flight = get_object_or_404(Flight, pk=flight_id)
+    flight = get_object_or_404(Flight.objects.select_related('origin', 'destination'), pk=flight_id)
+    passengers = flight.bookings.select_related('passenger__user').order_by('seat_number')
+    booked_seats = set(flight.bookings.values_list('seat_number', flat=True))
 
-    # Use select_related to optimize foreign key queries
-    flight = Flight.objects.select_related('origin', 'destination').get(pk=flight_id)
+    seat_map = []
+    for row_num in range(1, (flight.seat_capacity // 6) + 2):
+        row = []
+        for i in range(6):
+            seat_char = chr(ord('A') + i)
+            seat_number = f"{row_num}{seat_char}"
+            row.append({
+                'number': seat_number,
+                'booked': seat_number in booked_seats
+            })
+        seat_map.append(row)
 
-    # Get all bookings for this flight with passenger information
-    # Use select_related to avoid N+1 queries when accessing passenger data
-    passengers = Booking.objects.filter(flight=flight).select_related('passenger').order_by('seat_number')
-
-    # Prepare context data for the template
     context = {
         'flight': flight,
-        'passengers': passengers,  # This is actually a queryset of Booking objects
+        'passengers': passengers,
+        'seat_map': seat_map,
     }
-
     return render(request, 'flights/flight_detail.html', context)
 
 
@@ -80,7 +86,7 @@ def register(request):
             messages.error(request, "Unsuccessful registration. Please correct the errors below.")
     else:
         form = CustomUserCreationForm()
-    
+
     return render(request, 'flights/register.html', {'form': form})
 
 
@@ -102,11 +108,11 @@ def login_view(request):
                 messages.info(request, f"You are now logged in as {username}.")
                 return redirect('index')
             else:
-                messages.error(request,"Invalid username or password.")
+                messages.error(request, "Invalid username or password.")
         else:
-            messages.error(request,"Invalid username or password.")
+            messages.error(request, "Invalid username or password.")
     form = AuthenticationForm()
-    return render(request, "flights/login.html", {"form":form})
+    return render(request, "flights/login.html", {"form": form})
 
 
 def logout_view(request):
@@ -117,6 +123,7 @@ def logout_view(request):
     logout(request)
     messages.info(request, "You have successfully logged out.")
     return redirect('index')
+
 
 @login_required
 def my_flights(request):
@@ -132,7 +139,7 @@ def my_flights(request):
     if passenger:
         now = timezone.now()
         bookings = Booking.objects.filter(passenger=passenger).select_related(
-            'flight', 'flight__origin', 'flight__destination'
+            'flight__origin', 'flight__destination'
         ).order_by('flight__departure_time')
         upcoming_flights = bookings.filter(flight__departure_time__gte=now)
         past_flights = bookings.filter(flight__departure_time__lt=now)
@@ -145,6 +152,7 @@ def my_flights(request):
         'past_flights': past_flights,
     }
     return render(request, 'flights/my_flights.html', context)
+
 
 @login_required
 def book_flight(request, flight_id):
@@ -159,9 +167,18 @@ def book_flight(request, flight_id):
         return HttpResponseForbidden()
 
     flight = get_object_or_404(Flight, pk=flight_id)
+    seat_number = request.POST.get('seat_number')
+
+    if not seat_number:
+        messages.error(request, "You must select a seat.")
+        return redirect('flight_detail', flight_id=flight.id)
 
     if flight.is_full():
         messages.error(request, "This flight is fully booked.")
+        return redirect('flight_detail', flight_id=flight.id)
+
+    if Booking.objects.filter(flight=flight, seat_number=seat_number).exists():
+        messages.error(request, f"Seat {seat_number} is already booked.")
         return redirect('flight_detail', flight_id=flight.id)
 
     try:
@@ -194,14 +211,15 @@ def book_flight(request, flight_id):
         return redirect('flight_detail', flight_id=flight.id)
 
     try:
-        Booking.objects.create(flight=flight, passenger=passenger)
-        messages.success(request, "You have successfully booked your flight.")
+        Booking.objects.create(flight=flight, passenger=passenger, seat_number=seat_number)
+        messages.success(request, f"You have successfully booked seat {seat_number} on this flight.")
     except IntegrityError:
         messages.warning(request, "You are already booked on this flight.")
     except Exception as e:
         messages.error(request, f"An error occurred while booking: {e}")
 
     return redirect('flight_detail', flight_id=flight.id)
+
 
 @login_required
 def unbook_flight(request, flight_id):
@@ -215,7 +233,7 @@ def unbook_flight(request, flight_id):
         return HttpResponseForbidden()
 
     flight = get_object_or_404(Flight, pk=flight_id)
-    
+
     try:
         passenger = Passenger.objects.get(user=request.user)
     except Passenger.DoesNotExist:
@@ -232,3 +250,61 @@ def unbook_flight(request, flight_id):
         messages.error(request, f"An error occurred during cancellation: {e}")
 
     return redirect('flight_detail', flight_id=flight.id)
+
+
+@login_required
+def dashboard(request):
+    """
+    Display a dashboard with booking statistics.
+    """
+    # Most popular routes
+    popular_routes = Flight.objects.annotate(
+        booking_count=Count('bookings')
+    ).select_related('origin', 'destination').order_by('-booking_count')[:5]
+
+    # Overall flight utilization
+    total_capacity = Flight.objects.aggregate(total=Sum('seat_capacity'))['total'] or 0
+    total_bookings = Booking.objects.count()
+    utilization = (total_bookings / total_capacity) * 100 if total_capacity > 0 else 0
+
+    # Booking trends
+    bookings_by_day = Booking.objects.annotate(
+        day=TruncDay('booked_at')
+    ).values('day').annotate(
+        count=Count('id')
+    ).order_by('day')
+
+    chart_labels = [b['day'].strftime('%Y-%m-%d') for b in bookings_by_day]
+    chart_data = [b['count'] for b in bookings_by_day]
+
+    context = {
+        'popular_routes': popular_routes,
+        'total_capacity': total_capacity,
+        'total_bookings': total_bookings,
+        'utilization': utilization,
+        'chart_labels': json.dumps(chart_labels),
+        'chart_data': json.dumps(chart_data),
+    }
+    return render(request, 'flights/dashboard.html', context)
+
+
+@login_required
+def profile(request):
+    """
+    Allow users to view and update their passenger profile.
+    """
+    try:
+        passenger = request.user.passenger_profile
+    except Passenger.DoesNotExist:
+        passenger = Passenger.objects.create(user=request.user, email=request.user.email)
+
+    if request.method == 'POST':
+        form = PassengerProfileForm(request.POST, instance=passenger)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated.')
+            return redirect('profile')
+    else:
+        form = PassengerProfileForm(instance=passenger)
+
+    return render(request, 'flights/profile.html', {'form': form})

@@ -12,6 +12,32 @@
     </div>
 </div>
 
+<!-- Search Form -->
+<div class="container mb-4">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Search Flights</h5>
+            <form method="get" action="{% url 'index' %}">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        {{ form.origin.label_tag }}
+                        {{ form.origin }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.destination.label_tag }}
+                        {{ form.destination }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.departure_date.label_tag }}
+                        {{ form.departure_date }}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Flights List -->
 {% if flights %}
 <div class="row">
@@ -103,13 +129,8 @@
 <!-- Empty State -->
 <div class="empty-state">
     <i class="bi bi-airplane"></i>
-    <h3>No Flights Available</h3>
-    <p>There are currently no scheduled flights in the system.</p>
-    {% if user.is_staff %}
-    <a href="{% url 'admin:flights_flight_add' %}" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i> Add a Flight
-    </a>
-    {% endif %}
+    <h3>No Flights Found</h3>
+    <p>Your search returned no results. Please try different criteria.</p>
 </div>
 {% endif %}
 

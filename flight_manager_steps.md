@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Python 3.14 installed on Windows
-- pip (Python package manager)
+- uv (Python package and environment manager)
 - Git (optional, for version control)
 - Code editor (VS Code, PyCharm, etc.)
 
@@ -17,16 +17,16 @@ mkdir flight_manager
 cd flight_manager
 
 # Create virtual environment
-python -m venv venv
+uv venv
 
 # Activate virtual environment (Windows)
-venv\Scripts\activate
+.venv\Scripts\activate
 
 # Install Django
-pip install django
+uv pip install django
 
 # Create requirements.txt
-pip freeze > requirements.txt
+uv pip freeze > requirements.txt
 ```
 
 ### Step 2: Create Django Project
@@ -439,7 +439,7 @@ Document what was built each week.
 ### Step 33: Code Quality Checks
 ```bash
 # Install flake8
-pip install flake8
+uv pip install flake8
 
 # Run linter
 flake8 flights/ airline/
@@ -462,7 +462,7 @@ flake8 flights/ airline/
 ### Step 35: Deployment Preparation
 ```bash
 # Update requirements.txt with all packages
-pip freeze > requirements.txt
+uv pip freeze > requirements.txt
 
 # Create .gitignore
 # Collect static files
@@ -511,7 +511,7 @@ flight_manager/
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py
-├── venv/
+├── .venv/
 ├── db.sqlite3
 ├── manage.py
 ├── requirements.txt
